@@ -1,0 +1,26 @@
+{
+    "af9b9dca-1b57-42f7-8195-6f7c123e46c8": {
+        "client_id": "string",
+        "freelancer_id": "hadil zat",
+        "title": "string",
+        "status": "applied",
+        "description": "string",
+        "conditions": "string",
+        "budget": 0.0,
+        "deadline": "string",
+        "created_at": "2026-11-29 19:55:20.981706",
+        "updated_at": "2026-11-29 20:15:19.447764"
+    },
+    "c1861fa5-fcc6-48d1-aeaf-1b3aab6a9058": {
+        "client_id": "string",
+        "freelancer_id": "",
+        "title": "string",
+        "status": "open",
+        "description": "string",
+        "conditions": "string",
+        "budget": 0.0,
+        "deadline": "string",
+        "created_at": "2026-11-29 19:55:34.893025",
+        "updated_at": ""
+    }
+}

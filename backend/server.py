@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from auth import login_user, register_user
-from schemas import UserLogin, UserRegister
+from project import add_project , assign_project , get_projects , apply_project
+from schemas import UserLogin, UserRegister , Project , Assign
 
 app = FastAPI(title="Freelance Platform API")
 
@@ -27,6 +28,32 @@ def login(user: UserLogin):
         password=user.password
     )
 
+    if result["status"] == "error":
+            raise HTTPException(status_code=400, detail=result["message"])
+    
+    return result
+@app.get("/get_projects")
+def get_all():
+    result = get_projects()
+    return result
+    
+@app.post("/add_project")
+def add_new_project(project: Project):
+    result = add_project(**project.model_dump())
+    if result["status"] == "error":
+            raise HTTPException(status_code=400, detail=result["message"])
+    
+    return result
+@app.post("/demand_project")
+def demand(data:Assign):
+    result = apply_project(**data.model_dump())
+    if result["status"] == "error":
+            raise HTTPException(status_code=400, detail=result["message"])
+    
+    return result
+@app.post("/assign_project")
+def assign_project_to_freelancer(data:Assign):
+    result = assign_project(**data.model_dump())
     if result["status"] == "error":
             raise HTTPException(status_code=400, detail=result["message"])
     

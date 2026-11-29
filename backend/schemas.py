@@ -64,3 +64,16 @@ class UserLogin(BaseModel):
                     "Username can only contain letters, numbers and underscores"
             )
         return value
+
+
+class Project(BaseModel):
+    title :str
+    client_id : str
+    description: str
+    conditions: str
+    budget: float
+    deadline: str
+class Assign(BaseModel):
+    project_id : str
+    freelancer_id : str
+    

@@ -1,5 +1,5 @@
 import json
-import uuid
+from util import create_id
 users = json.loads(open("./data/users.json").read())
 def login_user(username, password):
     for user in users:
@@ -23,12 +23,12 @@ def register_user(username, password, email ,role,address = "" ):
                 "status": "error",
                 "message": "Username already exists"
             }
-        if role not in ["freelancer", "client" , "admin"]:
+        if role not in ["freelancer", "client"]:
             return {
                 "status": "error",
                 "message": "Invalid role."
             }
-    user_id = str(uuid.uuid4())
+    user_id = create_id()
     new_user = {
         "user_id": user_id,
         "username": username,
