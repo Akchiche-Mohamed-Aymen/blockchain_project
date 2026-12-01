@@ -76,4 +76,5 @@ class Project(BaseModel):
 class Assign(BaseModel):
     project_id : str
     freelancer_id : str
-    
+class Client(BaseModel):
+    client_id : str

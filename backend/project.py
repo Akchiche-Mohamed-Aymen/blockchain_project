@@ -1,18 +1,19 @@
 import json
 from util import create_id
 import datetime
-#'open','in_progress','submitted','completed','disputed'
+#'opened','in_progress','submitted','completed','disputed'
 filename = "./data/projects.json"
 projects  = json.loads(open(filename).read())
-def get_projects():
-    return projects
+def get_projects(client_id):
+    client_projects = {pid: project for pid, project in projects.items() if project['client_id'] == client_id}
+    return client_projects
 def add_project(client_id , title , description , conditions , budget , deadline ):
     project_id = create_id()
     project = {
         "client_id" : client_id,
         "freelancer_id" : "" ,
         "title" : title,
-        "status" : "open",
+        "status" : "opened",
         "description" : description , "conditions" : conditions , "budget" : budget  , "deadline" : deadline,
         "created_at" : str(datetime.datetime.now()),
         "updated_at": ""
