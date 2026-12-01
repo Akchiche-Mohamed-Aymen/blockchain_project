@@ -2,8 +2,17 @@ from fastapi import FastAPI, HTTPException
 from auth import login_user, register_user
 from project import add_project , assign_project , get_projects , apply_project
 from schemas import UserLogin, UserRegister , Project , Assign 
+#enable CORS for all origins
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="Freelance Platform API")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.post("/register")
