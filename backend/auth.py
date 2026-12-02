@@ -35,7 +35,8 @@ def register_user(username, password, email ,role,address = "" ):
         "password": password,
         "email": email,
         "role": role,
-        "address": address
+        "address": address,
+        "amount": 0
     }
     users.append(new_user)
     with open("./data/users.json", "w" , encoding="utf-8") as f:

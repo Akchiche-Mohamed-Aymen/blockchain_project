@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from auth import login_user, register_user
-from project import add_project , assign_project , get_projects , apply_project
+from project import add_project , assign_project , get_projects , apply_project , get_Wallet
 from schemas import UserLogin, UserRegister , Project , Assign 
 #enable CORS for all origins
 from fastapi.middleware.cors import CORSMiddleware
@@ -41,9 +41,13 @@ def login(user: UserLogin):
             raise HTTPException(status_code=400, detail=result["message"])
     
     return result
-@app.get("/get_projects/{client_id}")
-def get_all(client_id: str):
-    result = get_projects(client_id)
+@app.get("/get_projects")
+def get_all():
+    result = get_projects()
+    return result
+@app.get("/wallet")
+def get_wallet():
+    result = get_Wallet()
     return result
     
 @app.post("/add_project")

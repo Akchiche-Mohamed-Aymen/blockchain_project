@@ -22,5 +22,17 @@
         "deadline": "string",
         "created_at": "2026-11-29 19:55:34.893025",
         "updated_at": ""
+    },
+    "29acb3cf-4ef9-4278-a70e-96ec40d7834c": {
+        "client_id": "00ffde8e-198e-4863-825d-c4ef2d85f259",
+        "freelancer_id": "ggfgdfd",
+        "title": "gfgfg",
+        "status": "in_progress",
+        "description": "uytyty",
+        "conditions": "string",
+        "budget": 0,
+        "deadline": "string",
+        "created_at": "2026-12-02 18:28:14.153563",
+        "updated_at": "2026-12-02 18:30:08.206815"
     }
 }
