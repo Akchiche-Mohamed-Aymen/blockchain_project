@@ -1,26 +1,17 @@
 [
     {
-        "user_id": "00ffde8e-198e-4863-825d-c4ef2d85f259",
-        "username": "ahmed",
-        "password": "kjkskjkskxjskjQ12",
-        "email": "aaas@hhh",
+        "user_id": "8a7e4638-7440-406f-9add-6e65dc7f093c",
+        "username": "Mohamed",
+        "password": "Aymen2004@",
+        "email": "mohammedakchiche@gmail.com",
         "role": "client",
         "address": ""
     },
     {
-        "user_id": "af9fc42c-2629-401b-8f87-2e500d1af0d0",
+        "user_id": "124cecb1-cdbf-4f3e-a984-fb9562bbb95a",
         "username": "Aymen",
-        "password": "Aymen2004@",
-        "email": "mohammedaymena@gmail.com",
-        "role": "client",
-        "address": "",
-        "amount": 0
-    },
-    {
-        "user_id": "0640c5a8-f9c1-46f8-ae9f-3bbabc58e213",
-        "username": "asd1234",
-        "password": "Aymen2004@",
-        "email": "mohammedaymena@gmail.com",
+        "password": "gfjgfgfhhhgcA4",
+        "email": "mohammedakchiche@gmail.com",
         "role": "freelancer",
         "address": "",
         "amount": 0

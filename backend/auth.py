@@ -4,17 +4,17 @@ users = json.loads(open("./data/users.json").read())
 def login_user(username, password):
     for user in users:
         if user["username"] == username and user["password"] == password:
-            return user
-        return {
-        "user_id" : user["user_id"],
-        "status": "success",
-        "message": "User registered successfully"
-    }
-   
+            return {
+                "status": "success",
+                "message": "Login successful",
+                "user_id": user["user_id"],
+                "role": user["role"]
+            }
+
     return {
-            "status": "error",
-            "message": "Invalid username or password"
-        }
+        "status": "error",
+        "message": "Invalid username or password"
+    }
 def register_user(username, password, email ,role,address = "" ):
     # Check if user already exists
     for user in users:
@@ -36,8 +36,10 @@ def register_user(username, password, email ,role,address = "" ):
         "email": email,
         "role": role,
         "address": address,
-        "amount": 0
+        
     }
+    if role == "freelancer":
+        new_user['amount'] = 0
     users.append(new_user)
     with open("./data/users.json", "w" , encoding="utf-8") as f:
         json.dump(users, f , indent=4)

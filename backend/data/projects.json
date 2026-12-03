@@ -1,51 +1,15 @@
 {
-    "af9b9dca-1b57-42f7-8195-6f7c123e46c8": {
-        "client_id": "00ffde8e-198e-4863-825d-c4ef2d85f259",
-        "freelancer_id": "hadil zat",
-        "title": "string",
-        "status": "applied",
-        "description": "string",
-        "conditions": "string",
-        "budget": 0.0,
-        "deadline": "string",
-        "created_at": "2026-11-29 19:55:20.981706",
-        "updated_at": "2026-11-29 20:15:19.447764"
-    },
-    "c1861fa5-fcc6-48d1-aeaf-1b3aab6a9058": {
-        "client_id": "string",
-        "freelancer_id": "",
-        "title": "string",
-        "status": "open",
-        "description": "string",
-        "conditions": "string",
-        "budget": 0.0,
-        "deadline": "string",
-        "created_at": "2026-11-29 19:55:34.893025",
-        "updated_at": ""
-    },
-    "29acb3cf-4ef9-4278-a70e-96ec40d7834c": {
-        "client_id": "00ffde8e-198e-4863-825d-c4ef2d85f259",
-        "freelancer_id": "ggfgdfd",
-        "title": "gfgfg",
+    "2ee820b7-b049-4ea7-8e28-7ca944411606": {
+        "client_id": "Mohamed",
+        "freelancer_id": "Aymen",
+        "title": "Car rent",
         "status": "in_progress",
-        "description": "uytyty",
-        "conditions": "string",
+        "description": "a web app that users can rent cars",
+        "conditions": "good ui",
         "budget": 0,
-        "deadline": "string",
-        "created_at": "2026-12-02 18:28:14.153563",
-        "updated_at": "2026-12-02 18:30:08.206815"
-    },
-    "22238e45-e132-4e5c-a81e-1101e37709fa": {
-        "client_id": "Aymen",
-        "freelancer_id": "",
-        "title": "Web app",
-        "status": "opened",
-        "description": "gfhdsbakcakkbccnncknnc bvb jhchjcncbcbchbdhadhf",
-        "conditions": "hhhssjjcjc",
-        "budget": 200.0,
-        "deadline": "2027-01-01",
-        "created_at": "2026-12-02 23:18:58.167007",
-        "updated_at": "",
+        "deadline": "2026-12-27",
+        "created_at": "2026-12-03 18:20:44.405713",
+        "updated_at": "2026-12-03 18:38:15.057932",
         "work_link": "",
         "submitted_at": ""
     }

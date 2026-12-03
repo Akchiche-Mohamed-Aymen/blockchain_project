@@ -1,5 +1,8 @@
 const API_URL = 'http://127.0.0.1:8000';
-const DASHBOARD_PAGE = '../client_dashboard/client_dashboard.html';
+const DASHBOARDS = {
+  client: '../client_dashboard/client_dashboard.html',
+  freelancer: '../freelancer_dashboard/freelancer_dashboard.html'
+};
 
 const $ = (id) => document.getElementById(id);
 const form = $('login-form');
@@ -24,6 +27,8 @@ function extractError(data) {
   if (data && Array.isArray(data.detail)) return data.detail.map((d) => d.msg).join(' | ');
   return 'Login failed.';
 }
+
+// الحسابات المحفوظة عند التسجيل (لأن /login الأصلي لا يرجع الـ role)
 function savedAccount(username) {
   try {
     return JSON.parse(localStorage.getItem('accounts') || '{}')[username] || null;
@@ -70,18 +75,16 @@ form.addEventListener('submit', async (e) => {
 
     const account = savedAccount(username);
     const role = data.role || (account && account.role) || 'client';
+    const page = DASHBOARDS[role];
+    if (!page) return showMessage('error', 'No dashboard for role: ' + role);
 
     localStorage.setItem('username', username);
     localStorage.setItem('role', role);
-
-    if (role !== 'client') {
-      return showMessage('info', 'Signed in. The ' + role + ' dashboard is not available yet.');
-    }
     showMessage('success', 'Welcome ' + username + '. Redirecting…');
-    setTimeout(() => { window.location.href = DASHBOARD_PAGE; }, 700);
+    setTimeout(() => { window.location.href = page; }, 700);
   } catch (_) {
     showMessage('error', (await serverIsUp())
-      ? 'Server internal error. This happens with the first account in users.json. Check the backend terminal.'
+      ? 'Server internal error. Check the backend terminal.'
       : 'Cannot reach the server at ' + API_URL + '.');
   } finally {
     submitBtn.disabled = false;
