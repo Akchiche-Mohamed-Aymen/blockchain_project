@@ -1,5 +1,8 @@
 const API_URL = 'http://127.0.0.1:8000';
-const LOGIN_PAGE = '../login/login.html';
+const DASHBOARDS = {
+  client: '../client_dashboard/client_dashboard.html',
+  freelancer: '../freelancer_dashboard/freelancer_dashboard.html'
+};
 
 const $ = (id) => document.getElementById(id);
 const form = $('signup-form');
@@ -33,6 +36,8 @@ function saveAccount(username, role, userId) {
   accounts[username] = { role, user_id: userId };
   localStorage.setItem('accounts', JSON.stringify(accounts));
 }
+
+// نفس شروط schemas.py
 function validate(username, email, password) {
   if (!/^[a-zA-Z0-9_]{4,50}$/.test(username)) return 'Username must be 4-50 characters: letters, numbers, underscores.';
   if (!email || !$('email').checkValidity()) return 'Please enter a valid email address.';
@@ -74,9 +79,14 @@ form.addEventListener('submit', async (e) => {
       submitBtn.disabled = false;
       return;
     }
+
+    // دخول تلقائي بعد التسجيل
     saveAccount(username, role, data.user_id);
-    showMessage('success', 'Account created as ' + role + '. Redirecting to login…');
-    setTimeout(() => { window.location.href = LOGIN_PAGE; }, 1200);
+    localStorage.setItem('username', username);
+    localStorage.setItem('role', role);
+
+    showMessage('success', 'Account created. Welcome ' + username + '…');
+    setTimeout(() => { window.location.href = DASHBOARDS[role]; }, 700);
   } catch (_) {
     showMessage('error', 'Request failed. Make sure the backend is running and check its terminal.');
     submitBtn.disabled = false;
