@@ -83,3 +83,10 @@ class Client(BaseModel):
     client_id : str
 class Accept(BaseModel):
     project_id : str
+class Dispute:
+    project_id : str
+    description : str
+class ResolveDispute:
+    project_id : str
+    to_freelancer : bool
+    to_client : bool

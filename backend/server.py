@@ -1,8 +1,8 @@
 from fastapi import FastAPI, HTTPException
 from auth import login_user, register_user
 from project import add_project , assign_project , get_projects , apply_project ,accept_project , submit_project , get_Wallet
-from schemas import UserLogin, UserRegister , Project , Assign  , Submit , Accept
-
+from schemas import UserLogin, UserRegister , Project , Assign  , Submit , Accept , Dispute , ResolveDispute
+from dispute import create_dispute , get_opened_disputes , resolve_dispute
 #enable CORS for all origins
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -85,6 +85,23 @@ def submit_project_to_client(data:Submit):
 @app.post("/accept_project")
 def accept_project_by_client(data:Accept):
     result = accept_project(**data.model_dump())
+    if result["status"] == "error":
+            raise HTTPException(status_code=400, detail=result["message"])
+    
+    return result
+@app.get("/disputes")
+def get_all():
+    return get_opened_disputes()
+@app.post("/create_dispute")
+def create_new_dispute(data:Dispute):
+    result = create_dispute(**data.model_dump())
+    if result["status"] == "error":
+            raise HTTPException(status_code=400, detail=result["message"])
+    
+    return result
+@app.post("/resolve_dispute")
+def resolve_dispute_by_admin(data:ResolveDispute):
+    result = resolve_dispute(**data.model_dump())
     if result["status"] == "error":
             raise HTTPException(status_code=400, detail=result["message"])
     

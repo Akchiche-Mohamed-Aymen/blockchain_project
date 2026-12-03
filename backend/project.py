@@ -1,16 +1,11 @@
 import json
-from util import create_id
+from util import create_id , get_user_by_id , users
 import datetime
 #'opened','in_progress','submitted','completed','disputed'
 filename = "./data/projects.json"
 projects  = json.loads(open(filename).read())
 wallet  = json.loads(open("./data/Wallet.json").read())
-users  = json.loads(open("./data/users.json").read())
-def get_user_by_id(user_id):
-    for user in users:
-        if user["user_id"] == user_id:
-            return user
-    return None
+
 def get_projects():
   return projects
 def add_project(client_id , title , description , conditions , budget , deadline ):
@@ -38,7 +33,6 @@ def add_project(client_id , title , description , conditions , budget , deadline
 def assign_project(project_id , freelancer_id):
     projects[project_id]['freelancer_id'] = freelancer_id
     wallet['amount'] += projects[project_id]['budget']
-    proj
     projects[project_id]['status'] = 'in_progress'
     projects[project_id]['updated_at'] = str(datetime.datetime.now())
     with open(filename, "w" , encoding="utf-8") as f:
