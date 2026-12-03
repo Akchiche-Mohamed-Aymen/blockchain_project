@@ -20,8 +20,6 @@
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const money = (v) => "$" + Number(v || 0).toLocaleString("en-US");
-
-  // السعر يصبح 0 في الباكند بعد الموافقة، لذلك نحفظه هنا عند التقديم
   const PRICES = "prices_" + username;
   const prices = () => JSON.parse(localStorage.getItem(PRICES) || "{}");
   function rememberPrice(id, value) {
@@ -129,7 +127,7 @@
   async function apply(project, btn) {
     btn.disabled = true;
     try {
-      await load(); // نتأكد أن المشروع ما زال مفتوحاً حتى لا نمسح طلب غيرنا
+      await load();
       const fresh = projects.find((p) => p.id === project.id);
       if (!fresh || fresh.status !== "opened") throw new Error("This project is no longer open.");
       await api("/demand_project", { project_id: fresh.id, freelancer_id: username });

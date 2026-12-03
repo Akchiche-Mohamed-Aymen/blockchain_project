@@ -79,8 +79,6 @@ form.addEventListener('submit', async (e) => {
       submitBtn.disabled = false;
       return;
     }
-
-    // دخول تلقائي بعد التسجيل
     saveAccount(username, role, data.user_id);
     localStorage.setItem('username', username);
     localStorage.setItem('role', role);
