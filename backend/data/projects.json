@@ -34,5 +34,19 @@
         "deadline": "string",
         "created_at": "2026-12-02 18:28:14.153563",
         "updated_at": "2026-12-02 18:30:08.206815"
+    },
+    "22238e45-e132-4e5c-a81e-1101e37709fa": {
+        "client_id": "Aymen",
+        "freelancer_id": "",
+        "title": "Web app",
+        "status": "opened",
+        "description": "gfhdsbakcakkbccnncknnc bvb jhchjcncbcbchbdhadhf",
+        "conditions": "hhhssjjcjc",
+        "budget": 200.0,
+        "deadline": "2027-01-01",
+        "created_at": "2026-12-02 23:18:58.167007",
+        "updated_at": "",
+        "work_link": "",
+        "submitted_at": ""
     }
 }

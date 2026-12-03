@@ -6,5 +6,23 @@
         "email": "aaas@hhh",
         "role": "client",
         "address": ""
+    },
+    {
+        "user_id": "af9fc42c-2629-401b-8f87-2e500d1af0d0",
+        "username": "Aymen",
+        "password": "Aymen2004@",
+        "email": "mohammedaymena@gmail.com",
+        "role": "client",
+        "address": "",
+        "amount": 0
+    },
+    {
+        "user_id": "0640c5a8-f9c1-46f8-ae9f-3bbabc58e213",
+        "username": "asd1234",
+        "password": "Aymen2004@",
+        "email": "mohammedaymena@gmail.com",
+        "role": "freelancer",
+        "address": "",
+        "amount": 0
     }
 ]

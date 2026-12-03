@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Projects — Freelance Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="client_dashboard.css">
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+  <header class="sticky top-0 z-30 bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center">
+          <span class="material-symbols-outlined">work</span>
+        </div>
+        <span class="font-semibold">Freelance Platform</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <div id="nav-avatar" class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-medium"></div>
+        <span id="nav-username" class="hidden sm:inline text-sm font-medium"></span>
+        <a id="logout-btn" href="../login/login.html" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-slate-200 text-sm hover:bg-slate-100">
+          <span class="material-symbols-outlined">logout</span> Logout
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-6">
+    <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <h1 class="text-3xl font-bold">My Projects</h1>
+        <p class="text-slate-500">Manage your projects and review freelancer applications</p>
+      </div>
+      <div class="flex gap-2">
+        <button id="refresh-btn" type="button" class="inline-flex items-center gap-1 px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100">
+          <span class="material-symbols-outlined">refresh</span> Refresh
+        </button>
+        <button id="open-add-project-btn" type="button" class="inline-flex items-center gap-1 px-4 py-2.5 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700">
+          <span class="material-symbols-outlined">add</span> Add Project
+        </button>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <article class="bg-white border border-slate-200 rounded-xl p-5">
+        <p class="text-sm text-slate-500">Total Projects</p>
+        <p id="stat-total" class="text-3xl font-bold">0</p>
+      </article>
+      <article class="bg-white border border-slate-200 rounded-xl p-5">
+        <p class="text-sm text-slate-500">Open Projects</p>
+        <p id="stat-open" class="text-3xl font-bold text-emerald-600">0</p>
+      </article>
+      <article class="bg-white border border-slate-200 rounded-xl p-5">
+        <p class="text-sm text-slate-500">Pending Applicants</p>
+        <p id="stat-applicants" class="text-3xl font-bold text-sky-600">0</p>
+      </article>
+    </section>
+
+    <p id="list-status" class="hidden text-slate-500"></p>
+    <section id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></section>
+    <section id="empty-state" class="hidden text-center bg-white border border-slate-200 rounded-2xl p-8">
+      <h2 class="text-xl font-semibold">You haven't posted any projects yet</h2>
+      <p class="text-slate-500">Click "Add Project" to publish your first one.</p>
+    </section>
+  </main>
+
+  <dialog id="add-project-modal" class="rounded-2xl bg-white shadow-xl w-full max-w-lg p-6">
+    <h2 class="text-xl font-semibold mb-4">Add New Project</h2>
+    <form id="add-project-form" class="flex flex-col gap-4">
+      <label class="flex flex-col gap-1 text-sm font-medium">Project title
+        <input id="project-title" type="text" required class="field">
+      </label>
+      <label class="flex flex-col gap-1 text-sm font-medium">Description
+        <textarea id="project-description" rows="3" required class="field"></textarea>
+      </label>
+      <label class="flex flex-col gap-1 text-sm font-medium">Conditions
+        <input id="project-conditions" type="text" required class="field">
+      </label>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1 text-sm font-medium">Budget (USD)
+          <input id="project-budget" type="number" min="1" step="0.01" required class="field">
+        </label>
+        <label class="flex flex-col gap-1 text-sm font-medium">Deadline
+          <input id="project-deadline" type="date" required class="field">
+        </label>
+      </div>
+      <p id="form-error" class="hidden text-sm text-red-600"></p>
+      <footer class="flex justify-end gap-2 pt-4 border-t border-slate-200">
+        <button id="cancel-modal-btn" type="button" class="px-4 py-2.5 rounded-lg border border-slate-300">Cancel</button>
+        <button id="submit-project-btn" type="submit" class="px-4 py-2.5 rounded-lg bg-indigo-600 text-white font-medium disabled:opacity-60">Publish</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="detail-modal" class="rounded-2xl bg-white shadow-xl w-full max-w-lg p-6">
+    <header class="flex items-start justify-between gap-2 mb-4">
+      <h2 id="detail-title" class="text-xl font-semibold"></h2>
+      <button id="detail-close" type="button" aria-label="Close" class="text-slate-500">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </header>
+    <div id="detail-body" class="flex flex-col gap-3 text-sm"></div>
+    <p id="detail-error" class="hidden text-sm text-red-600 mt-3"></p>
+  </dialog>
+
+  <script src="client_dashboard.js"></script>
+</body>
+</html>

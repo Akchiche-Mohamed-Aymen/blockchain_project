@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link href="signup.css" rel="stylesheet">
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <main class="min-h-screen w-full flex flex-col items-center justify-center px-gutter-md py-gutter-xl sm:px-gutter-lg">
+    <div class="w-full flex flex-col gap-gutter-lg" style="max-width: 440px;">
+      <article class="rounded-xl bg-surface-container-low border border-outline-variant p-gutter-lg sm:p-gutter-xl flex flex-col gap-gutter-lg">
+        <header class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-lg text-on-surface">Create your account</h1>
+          <p class="font-body text-body-sm text-on-surface-variant">Register your identity to interact with the network.</p>
+        </header>
+
+        <form id="signup-form" class="flex flex-col gap-gutter-md" novalidate>
+          <label class="flex flex-col gap-gutter-xs w-full">
+            <span class="font-body text-label-md text-on-surface">Username</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined absolute left-3 text-outline text-title-md pointer-events-none">person</span>
+              <input id="username" type="text" autocomplete="username" placeholder="Choose a username" class="w-full pl-10 pr-gutter-md py-3 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs w-full">
+            <span class="font-body text-label-md text-on-surface">Email</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined absolute left-3 text-outline text-title-md pointer-events-none">mail</span>
+              <input id="email" type="email" autocomplete="email" placeholder="name@example.com" class="w-full pl-10 pr-gutter-md py-3 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs w-full">
+            <span class="font-body text-label-md text-on-surface">Password</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined absolute left-3 text-outline text-title-md pointer-events-none">lock</span>
+              <input id="password" type="password" autocomplete="new-password" placeholder="8+ chars, A-z and 0-9" class="w-full pl-10 pr-12 py-3 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+              <button id="toggle-signup-password" type="button" aria-label="Toggle password visibility" class="absolute right-2 inline-flex items-center justify-center w-9 h-9 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high cursor-pointer">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs w-full">
+            <span class="font-body text-label-md text-on-surface">Role</span>
+            <select id="role" class="w-full px-gutter-md py-3 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer">
+              <option value="client" selected>client</option>
+              <option value="freelancer">freelancer</option>
+            </select>
+          </label>
+
+          <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-md bg-primary-container text-on-primary-container font-body text-label-lg hover:bg-primary hover:text-on-primary disabled:opacity-60 cursor-pointer">
+            <span>Sign Up</span>
+          </button>
+        </form>
+
+        <div id="message" role="status" aria-live="polite" style="display:none" class="items-start gap-gutter-sm p-gutter-md rounded-md border">
+          <span id="message-icon" class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">info</span>
+          <p id="message-text" class="font-body text-body-sm"></p>
+        </div>
+
+        <footer class="pt-gutter-xs border-t border-outline-variant/60 text-center">
+          <p class="font-body text-body-sm text-on-surface-variant">
+            Already have an account?
+            <a href="../login/login.html" class="font-body text-label-md text-primary hover:text-secondary underline underline-offset-4">Login</a>
+          </p>
+        </footer>
+      </article>
+    </div>
+  </main>
+  <script src="signup.js"></script>
+</body>
+</html>
