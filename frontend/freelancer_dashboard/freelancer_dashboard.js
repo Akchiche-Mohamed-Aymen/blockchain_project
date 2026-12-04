@@ -1,13 +1,15 @@
 (function () {
   const API_URL = "http://127.0.0.1:8000";
   const LOGIN_PAGE = "../login/login.html";
-  const MAX_SIZE = 50 * 1024 * 1024;
 
   const username = localStorage.getItem("username");
   if (!username || localStorage.getItem("role") !== "freelancer") {
     window.location.href = LOGIN_PAGE;
     return;
   }
+
+  const userId = localStorage.getItem("user_id");
+  const me = userId || username; 
 
   const $ = (id) => document.getElementById(id);
   const modal = $("modal");
@@ -20,12 +22,22 @@
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const money = (v) => "$" + Number(v || 0).toLocaleString("en-US");
+
   const PRICES = "prices_" + username;
   const prices = () => JSON.parse(localStorage.getItem(PRICES) || "{}");
   function rememberPrice(id, value) {
     const all = prices();
     all[id] = value;
     localStorage.setItem(PRICES, JSON.stringify(all));
+  }
+
+  // Projects the user already complained about (backend does not change the project status)
+  const DISPUTES = "disputes_" + username;
+  const disputed = () => JSON.parse(localStorage.getItem(DISPUTES) || "[]");
+  function rememberDispute(id) {
+    const all = disputed();
+    if (!all.includes(id)) all.push(id);
+    localStorage.setItem(DISPUTES, JSON.stringify(all));
   }
 
   function show(el, text, color) {
@@ -35,9 +47,7 @@
 
   async function api(path, body) {
     let options = { cache: "no-store" };
-    if (body instanceof Blob) {
-      options = { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body };
-    } else if (body) {
+    if (body) {
       options = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
     }
     let res;
@@ -45,6 +55,9 @@
       res = await fetch(API_URL + path, options);
     } catch (_) {
       throw new Error("Request failed. Check the backend terminal.");
+    }
+    if (res.status === 404 || res.status === 405) {
+      throw new Error("The backend has no endpoint " + path + ". Check server.py.");
     }
     const data = await res.json().catch(() => ({}));
     if (!res.ok || data.status === "error") {
@@ -54,7 +67,10 @@
     return data;
   }
 
-  const mine = (p) => p.freelancer_id === username;
+  const mine = (p) => p.freelancer_id === me || p.freelancer_id === username;
+  // Money is locked (held by the platform) from the moment the client accepts you until the client approves the work
+  const LOCKED = ["in_progress", "submitted", "disputed"];
+  const isLocked = (p) => LOCKED.includes(p.status) && mine(p);
   const GROUPS = {
     opened: (p) => p.status === "opened" || (p.status === "applied" && mine(p)),
     assigned: (p) => p.status === "in_progress" && mine(p),
@@ -74,14 +90,19 @@
     `<button type="button" data-action="${act}" data-id="${esc(id)}" class="px-3 py-2 rounded-lg text-sm disabled:opacity-60 ${style}">${text}</button>`;
 
   function card(p) {
-    const [cls, label] = BADGES[p.status];
+    const [cls, label] = BADGES[p.status] || ["bg-slate-200 text-slate-700", esc(p.status)];
     const price = Number(p.budget) || prices()[p.id];
+    const alreadyDisputed = disputed().includes(p.id);
     let actions = "";
-    if (p.status === "opened") actions = button("apply", p.id, "Apply", "bg-indigo-600 text-white");
-    if (p.status === "in_progress") actions = button("submit", p.id, "Submit Work", "bg-indigo-600 text-white");
-    if (p.status === "submitted") actions = button("complain", p.id, "Complain to Admin", "border border-red-300 text-red-600");
+    if (p.status === "opened") actions += button("apply", p.id, "Apply", "bg-indigo-600 text-white");
+    if (p.status === "in_progress") actions += button("submit", p.id, "Submit Work (link)", "bg-indigo-600 text-white");
+    if ((p.status === "in_progress" || p.status === "submitted") && mine(p)) {
+      actions += alreadyDisputed
+        ? `<p class="text-xs text-red-600 mt-2">Complaint sent to the admin.</p>`
+        : `<div class="mt-2 flex flex-col">${button("dispute", p.id, "Open Dispute", "border border-red-300 text-red-600")}</div>`;
+    }
     const link = /^https?:\/\//i.test(p.work_link || "")
-      ? `<a href="${esc(p.work_link)}" class="text-indigo-600 underline">${esc(p.work_file || p.work_link)}</a>`
+      ? `<a href="${esc(p.work_link)}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline">${esc(p.work_link)}</a>`
       : esc(p.work_link);
 
     return `
@@ -91,9 +112,11 @@
         <p class="text-slate-600 text-sm">${esc(p.description)}</p>
         <p class="text-sm"><strong>Conditions:</strong> ${esc(p.conditions)}</p>
         <p class="text-sm"><strong>Client:</strong> ${esc(p.client_id)}</p>
-        <p class="text-sm"><strong>Price:</strong> ${price ? money(price) : "Held by the platform"}</p>
+        <p class="text-sm"><strong>Price:</strong> ${price ? money(price) : "—"}</p>
+        ${isLocked(p) ? `<p class="text-sm bg-amber-50 border border-amber-200 text-amber-800 rounded-lg px-3 py-2">🔒 <strong>Locked: ${money(price)}</strong> — held by the platform until the client approves your work.</p>` : ""}
+        ${p.status === "completed" ? `<p class="text-sm bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg px-3 py-2">🔓 <strong>Unlocked: ${money(price)}</strong> — added to your balance.</p>` : ""}
         <p class="text-sm"><strong>Deadline:</strong> ${esc(p.deadline)}</p>
-        ${p.work_link ? `<p class="text-sm break-all"><strong>Your work:</strong> ${link}</p>` : ""}
+        ${p.work_link ? `<p class="text-sm"><strong>Your work:</strong> ${link}</p>` : ""}
         <div class="mt-auto flex flex-col">${actions}</div>
       </article>`;
   }
@@ -106,22 +129,32 @@
     $("empty").classList.toggle("hidden", list.length > 0);
   }
 
+  async function loadBalance() {
+    if (!userId) {
+      $("balance").textContent = money(0);
+      return;
+    }
+    try {
+      const data = await api("/wallet/" + encodeURIComponent(userId));
+      $("balance").textContent = money(data.amount);
+    } catch (_) {
+      if (!$("balance").textContent.trim() || $("balance").textContent === "—") $("balance").textContent = money(0);
+    }
+  }
+
   async function load() {
     try {
       const data = await api("/get_projects");
       projects = Object.entries(data)
         .map(([id, p]) => ({ ...p, id }))
         .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+      // each project keeps its own price (backend sets budget to 0 after payment)
+      projects.filter(mine).forEach((p) => { if (Number(p.budget) > 0) rememberPrice(p.id, p.budget); });
       render();
     } catch (err) {
       show($("status"), err.message);
     }
-    try {
-      const data = await api("/balance/" + encodeURIComponent(username));
-      $("balance").textContent = money(data.amount);
-    } catch (_) {
-      $("balance").textContent = "—";
-    }
+    await loadBalance();
   }
 
   async function apply(project, btn) {
@@ -130,7 +163,7 @@
       await load();
       const fresh = projects.find((p) => p.id === project.id);
       if (!fresh || fresh.status !== "opened") throw new Error("This project is no longer open.");
-      await api("/demand_project", { project_id: fresh.id, freelancer_id: username });
+      await api("/demand_project", { project_id: fresh.id, freelancer_id: me });
       rememberPrice(fresh.id, fresh.budget);
       show($("status"), "Application sent. Wait for the client to accept.", "text-emerald-700");
       await load();
@@ -142,10 +175,10 @@
 
   function openForm(type, id) {
     action = { type, id };
-    const isFile = type === "submit";
-    $("modal-title").textContent = isFile ? "Submit your work" : "Complaint to the admin";
-    $("file-field").classList.toggle("hidden", !isFile);
-    $("text-field").classList.toggle("hidden", isFile);
+    const isLink = type === "submit";
+    $("modal-title").textContent = isLink ? "Submit your work (link)" : "Open a dispute";
+    $("link-field").classList.toggle("hidden", !isLink);
+    $("text-field").classList.toggle("hidden", isLink);
     $("modal-form").reset();
     show($("modal-error"), "");
     modal.showModal();
@@ -160,19 +193,35 @@
     openForm(btn.dataset.action, project.id);
   });
 
-  function sendWork() {
-    const file = $("modal-file").files[0];
-    if (!file) throw new Error("Please choose a file.");
-    if (file.size === 0) throw new Error("The file is empty.");
-    if (file.size > MAX_SIZE) throw new Error("The file is larger than 50 MB.");
-    const query = new URLSearchParams({ project_id: action.id, freelancer_id: username, filename: file.name });
-    return api("/submit_file?" + query, file);
+  function normalizeLink(raw) {
+    let value = String(raw || "").trim();
+    if (!value) throw new Error("Please paste the link to your work.");
+    if (/\s/.test(value)) throw new Error("The link must not contain spaces.");
+    if (value.length > 2048) throw new Error("The link is too long.");
+    if (/^[a-z]:[\\/]/i.test(value) || value.startsWith("\\\\") || /^file:/i.test(value)) {
+      throw new Error("Computer files are not accepted. Upload your work online and paste its link.");
+    }
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(value)) value = "https://" + value;
+    let url;
+    try { url = new URL(value); } catch (_) { throw new Error("This is not a valid link."); }
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      throw new Error("The link must start with http:// or https://");
+    }
+    if (!url.hostname.includes(".")) throw new Error("This is not a valid link.");
+    return url.href;
   }
 
-  function sendComplaint() {
-    const message = $("modal-input").value.trim();
-    if (!message) throw new Error("This field is required.");
-    return api("/complaint", { project_id: action.id, freelancer_id: username, message });
+  function sendWork() {
+    const workLink = normalizeLink($("modal-link").value);
+    return api("/submit_project", { project_id: action.id, work_link: workLink });
+  }
+
+  async function sendDispute() {
+    const description = $("modal-input").value.trim();
+    if (!description) throw new Error("This field is required.");
+    const res = await api("/create_dispute", { project_id: action.id, description });
+    rememberDispute(action.id);
+    return res;
   }
 
   $("modal-form").addEventListener("submit", async (e) => {
@@ -180,10 +229,11 @@
     $("modal-send").disabled = true;
     show($("modal-error"), "Sending...", "text-slate-500");
     try {
-      await (action.type === "submit" ? sendWork() : sendComplaint());
+      const isSubmit = action.type === "submit";
+      await (isSubmit ? sendWork() : sendDispute());
       modal.close();
-      filter = "completed";
-      show($("status"), "Sent successfully.", "text-emerald-700");
+      if (isSubmit) filter = "completed";
+      show($("status"), isSubmit ? "Work submitted successfully." : "Your complaint was sent to the admin.", "text-emerald-700");
       await load();
     } catch (err) {
       show($("modal-error"), err.message);
@@ -203,6 +253,7 @@
   $("logout-btn").addEventListener("click", () => {
     localStorage.removeItem("username");
     localStorage.removeItem("role");
+    localStorage.removeItem("user_id");
   });
 
   setInterval(load, 10000);

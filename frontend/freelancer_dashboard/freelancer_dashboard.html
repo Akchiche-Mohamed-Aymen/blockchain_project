@@ -13,7 +13,7 @@
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <span class="font-semibold">Freelance Platform</span>
       <div class="flex items-center gap-3 text-sm">
-        <span class="px-3 py-2 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">Balance: <span id="balance">—</span></span>
+        <span class="px-3 py-2 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">Balance: <span id="balance">$0</span></span>
         <span id="nav-username" class="font-medium"></span>
         <a id="logout-btn" href="../login/login.html" class="px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-100">Logout</a>
       </div>
@@ -23,7 +23,7 @@
   <main class="max-w-6xl mx-auto px-4 py-8 flex flex-col gap-6">
     <div>
       <h1 class="text-3xl font-bold">Freelancer Dashboard</h1>
-      <p class="text-slate-500">Find projects, deliver your work and track your payments</p>
+      <p class="text-slate-500">Find projects, deliver your work by link and track your payments</p>
     </div>
 
     <nav id="filters" class="flex flex-wrap gap-2">
@@ -40,12 +40,19 @@
   <dialog id="modal" class="rounded-2xl bg-white shadow-xl p-6">
     <form id="modal-form" class="flex flex-col gap-4" novalidate>
       <h2 id="modal-title" class="text-xl font-semibold"></h2>
-      <label id="file-field" class="flex flex-col gap-2 text-sm font-medium">Choose your work file (any type, max 50 MB)
-        <input id="modal-file" type="file" class="file-input">
+
+      <!-- Submit work: link only -->
+      <label id="link-field" class="flex flex-col gap-2 text-sm font-medium">Link to your work
+        <input id="modal-link" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+               placeholder="https://drive.google.com/..."
+               class="border border-slate-300 rounded-lg p-3 font-normal focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <span class="text-xs font-normal text-slate-500">Google Drive, GitHub, Figma, Dropbox… Make sure the client can open the link. Only links are accepted, not computer files.</span>
       </label>
+
       <label id="text-field" class="flex flex-col gap-1 text-sm font-medium">Explain the problem
-        <textarea id="modal-input" rows="4" class="border border-slate-300 rounded-lg p-3 font-normal"></textarea>
+        <textarea id="modal-input" rows="4" class="border border-slate-300 rounded-lg p-3 font-normal focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
       </label>
+
       <p id="modal-error" class="hidden text-sm text-red-600"></p>
       <div class="flex justify-end gap-2">
         <button id="modal-cancel" type="button" class="px-4 py-2 rounded-lg border border-slate-300">Cancel</button>

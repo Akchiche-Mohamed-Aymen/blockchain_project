@@ -32,7 +32,7 @@
     <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
         <h1 class="text-3xl font-bold">My Projects</h1>
-        <p class="text-slate-500">Manage your projects and review freelancer applications</p>
+        <p class="text-slate-500">Manage your projects, review applications and submitted work</p>
       </div>
       <div class="flex gap-2">
         <button id="refresh-btn" type="button" class="inline-flex items-center gap-1 px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100">
@@ -104,6 +104,21 @@
     </header>
     <div id="detail-body" class="flex flex-col gap-3 text-sm"></div>
     <p id="detail-error" class="hidden text-sm text-red-600 mt-3"></p>
+  </dialog>
+
+  <dialog id="dispute-modal" class="rounded-2xl bg-white shadow-xl w-full max-w-lg p-6">
+    <h2 class="text-xl font-semibold mb-1">Open a dispute</h2>
+    <p id="dispute-project" class="text-sm text-slate-500 mb-4"></p>
+    <form id="dispute-form" class="flex flex-col gap-4" novalidate>
+      <label class="flex flex-col gap-1 text-sm font-medium">Explain the problem
+        <textarea id="dispute-text" rows="4" class="field"></textarea>
+      </label>
+      <p id="dispute-error" class="hidden text-sm text-red-600"></p>
+      <footer class="flex justify-end gap-2 pt-4 border-t border-slate-200">
+        <button id="dispute-cancel" type="button" class="px-4 py-2.5 rounded-lg border border-slate-300">Cancel</button>
+        <button id="dispute-send" type="submit" class="px-4 py-2.5 rounded-lg bg-red-600 text-white font-medium disabled:opacity-60">Send to admin</button>
+      </footer>
+    </form>
   </dialog>
 
   <script src="client_dashboard.js"></script>
