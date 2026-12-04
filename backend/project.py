@@ -32,7 +32,8 @@ def add_project(client_id , title , description , conditions , budget , deadline
 
 def assign_project(project_id , freelancer_id):
     projects[project_id]['freelancer_id'] = freelancer_id
-    wallet['amount'] += projects[project_id]['budget']
+    wallet[project_id] = projects[project_id]['budget']
+    projects[project_id]['budget'] = 0
     projects[project_id]['status'] = 'in_progress'
     projects[project_id]['updated_at'] = str(datetime.datetime.now())
     with open(filename, "w" , encoding="utf-8") as f:
@@ -76,9 +77,8 @@ def accept_project(project_id):
         freelancer_id = projects[project_id]['freelancer_id']
         freelancer = get_user_by_id(freelancer_id)
         if freelancer:
-            freelancer['amount'] += wallet['amount']
-            wallet['amount'] -= projects[project_id]['budget']
-            projects[project_id]['budget'] = 0
+            freelancer['amount'] += wallet[project_id]
+            wallet[project_id] = 0
             for i in range(len(users)):
                 if users[i]['user_id'] == freelancer_id:
                     users[i] = freelancer
@@ -104,3 +104,9 @@ def get_Wallet(freelancer_id):
         return {"amount" : freelancer['amount'] , "status" : "success" , "message" : "Wallet fetched successfully"}
     else:
         return {"status" : "error" , "message" : "Freelancer not found"}
+
+def get_locked_money(project_id):
+    if project_id in wallet:
+        return {"amount" : wallet[project_id] , "status" : "success" , "message" : "Locked money fetched successfully"}
+    else:
+        return {"status" : "error" , "message" : "Project not found"}
