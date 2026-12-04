@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from auth import login_user, register_user
-from project import add_project , assign_project , get_projects , apply_project ,accept_project , submit_project , get_Wallet
+from project import get_locked_money, add_project , assign_project , get_projects , apply_project ,accept_project , submit_project , get_Wallet
 from schemas import UserLogin, UserRegister , Project , Assign  , Submit , Accept , Dispute , ResolveDispute
 from dispute import create_dispute , get_opened_disputes , resolve_dispute
 #enable CORS for all origins
@@ -15,6 +15,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.get("/wallet/{project_id}")
+def get_locked_project_money(project_id: str):
+    result = get_locked_money(project_id)
+    if result["status"] == "error":
+        raise HTTPException(status_code=400, detail=result["message"])
+    return result
 
 @app.post("/register")
 def register(user: UserRegister):
