@@ -233,8 +233,25 @@
     if (aBtn) {
       aBtn.disabled = true;
       try {
-        await api("/accept_project", { project_id: aBtn.dataset.accept });
+        const id = String(aBtn.dataset.accept || "").trim();
+        if (!id) throw new Error("Project ID is missing.");
+
+        const fresh = await api("/get_projects");
+        const project = fresh[id];
+        if (!project) throw new Error("This project no longer exists.");
+        if (project.status !== "submitted") {
+          throw new Error("This project is no longer waiting for acceptance.");
+        }
+        if (underDispute(id)) {
+          throw new Error("This project is under dispute and cannot be accepted.");
+        }
+
+        await api("/accept_project", { project_id: id });
         await loadProjects();
+        const updated = await api("/get_projects");
+        if (updated[id] && updated[id].status !== "completed") {
+          throw new Error("The server did not complete the project. Check the backend.");
+        }
       } catch (err) {
         setText($("list-status"), err.message);
         aBtn.disabled = false;

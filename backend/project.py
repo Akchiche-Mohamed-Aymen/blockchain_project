@@ -32,7 +32,8 @@ def add_project(client_id , title , description , conditions , budget , deadline
 
 def assign_project(project_id , freelancer_id):
     projects[project_id]['freelancer_id'] = freelancer_id
-    wallet['amount'] += projects[project_id]['budget']
+    wallet[project_id] = projects[project_id]['budget']
+    projects[project_id]['budget'] = 0
     projects[project_id]['status'] = 'in_progress'
     projects[project_id]['updated_at'] = str(datetime.datetime.now())
     with open(filename, "w" , encoding="utf-8") as f:
@@ -70,18 +71,15 @@ def submit_project(project_id , work_link):
                 "message": "Project not found"
                 }
 def accept_project(project_id):
+    print("-----> accepting project" , project_id)
     try:
-        project = projects[project_id]
-        freelancer = get_user_by_id(project['freelancer_id'])
-        if not freelancer:
-            return {"status": "error", "message": "Freelancer account not found"}
-
-        budget = project['budget']
-        freelancer['amount'] = freelancer.get('amount', 0) + budget   # ميزانية المشروع فقط
-        wallet['amount'] -= budget
-        project['budget'] = 0
-        project['status'] = 'completed'
-        project['updated_at'] = str(datetime.datetime.now())
+        for i in range(len(users)):
+            if users[i]['user_id'] == projects[project_id]['freelancer_id']:
+                users[i]['amount'] += wallet[project_id]
+                wallet[project_id] = 0
+                projects[project_id]['status'] = 'completed'
+                projects[project_id]['updated_at'] = str(datetime.datetime.now())
+                break
 
         with open(filename, "w", encoding="utf-8") as f:
             json.dump(projects, f, indent=4)

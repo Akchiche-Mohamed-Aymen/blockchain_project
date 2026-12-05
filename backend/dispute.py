@@ -1,3 +1,4 @@
+import datetime
 import json
 
 from util import users
@@ -30,14 +31,18 @@ def resolve_dispute(project_id , to_freelancer , to_client):
             if to_freelancer:
                 for j in range(len(users)):
                     if users[j]['user_id'] == projects[project_id]['freelancer_id']:
-                        users[j]['amount'] += projects[project_id]['budget']
-                        wallet['amount'] -= wallet['amount']
+                        users[j]['amount'] += wallet[project_id]
+                        projects[project_id]['status'] = 'completed'
+                        projects[project_id]['updated_at'] = str(datetime.datetime.now())
+                        wallet[project_id]  = 0
                         break
             if to_client:
                 for j in range(len(users)):
                     if users[j]['user_id'] == projects[project_id]['client_id']:
-                        users[j]['amount'] += projects[project_id]['budget']
-                        wallet['amount'] -= wallet['amount']
+                        users[j]['budget'] =  wallet[project_id]
+                        projects[project_id]['status'] = 'in_progress'
+                        projects[project_id]['updated_at'] = str(datetime.datetime.now())
+                        wallet[project_id]  = 0
                         break
             with open('./data/users.json', 'w') as f:
                 json.dump(users, f , indent=4)
