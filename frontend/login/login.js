@@ -37,6 +37,19 @@ function savedAccount(username) {
   }
 }
 
+// يبحث عن معرّف المستخدم في استجابة الباكند بأكثر من اسم محتمل
+function extractUserId(data, account) {
+  const candidates = [
+    data && data.user_id,
+    data && data.id,
+    data && data.userId,
+    data && data.user && (data.user.user_id || data.user.id),
+    account && (account.user_id || account.id)
+  ];
+  const found = candidates.find((v) => v !== undefined && v !== null && v !== '');
+  return found === undefined ? null : String(found);
+}
+
 async function serverIsUp() {
   try { return (await fetch(API_URL + '/wallet')).ok; } catch (_) { return false; }
 }
@@ -73,13 +86,26 @@ form.addEventListener('submit', async (e) => {
       return showMessage('error', extractError(data));
     }
 
+    // للتشخيص: افتح F12 > Console لترى ما يرجعه الباكند فعلًا
+    console.log('login response:', data);
+
     const account = savedAccount(username);
     const role = data.role || (account && account.role) || 'client';
     const page = DASHBOARDS[role];
     if (!page) return showMessage('error', 'No dashboard for role: ' + role);
 
+    const userId = extractUserId(data, account);
+
     localStorage.setItem('username', username);
     localStorage.setItem('role', role);
+    if (userId) {
+      localStorage.setItem('user_id', userId);
+    } else {
+      // لا نترك قيمة قديمة من حساب سابق
+      localStorage.removeItem('user_id');
+      console.warn('The backend /login did not return a user id. Update server.py to return it.');
+    }
+
     showMessage('success', 'Welcome ' + username + '. Redirecting…');
     setTimeout(() => { window.location.href = page; }, 700);
   } catch (_) {

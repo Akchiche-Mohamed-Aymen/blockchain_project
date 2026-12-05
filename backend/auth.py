@@ -1,6 +1,5 @@
 import json
-from util import create_id
-users = json.loads(open("./data/users.json").read())
+from util import create_id, users
 def login_user(username, password):
     for user in users:
         if user["username"] == username and user["password"] == password:

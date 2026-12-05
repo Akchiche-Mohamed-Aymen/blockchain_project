@@ -14,6 +14,48 @@
         "email": "mohammedakchiche@gmail.com",
         "role": "freelancer",
         "address": "",
+        "amount": 2200.0
+    },
+    {
+        "user_id": "6c38b420-058b-4b46-9a94-a7b3ad085bbb",
+        "username": "khaled",
+        "password": "azaaaaaaaaaaA43",
+        "email": "kkkkkkkkkkk@gmail.com",
+        "role": "client",
+        "address": ""
+    },
+    {
+        "user_id": "e9ee8aee-029b-4312-b413-461e2424ebff",
+        "username": "Aymenn",
+        "password": "Admin#3012",
+        "email": "aymeeeeeeeeeeen@gmail.com",
+        "role": "client",
+        "address": ""
+    },
+    {
+        "user_id": "f1118aae-6ae8-4b8c-acdd-57e4be3574ed",
+        "username": "khaleddddd",
+        "password": "1234AsSa",
+        "email": "kkkkkk@gmail.com",
+        "role": "freelancer",
+        "address": "",
         "amount": 0
+    },
+    {
+        "user_id": "60672427-8c48-45ec-bfdf-7f420e9974db",
+        "username": "khaledrahma",
+        "password": "khaledK123",
+        "email": "khaled@gmail.com",
+        "role": "client",
+        "address": ""
+    },
+    {
+        "user_id": "7fc099bd-ff6f-40e9-8e86-371eed5e17dd",
+        "username": "khaledrah",
+        "password": "AKCHIche321",
+        "email": "khaledrah299@gmail.com",
+        "role": "freelancer",
+        "address": "",
+        "amount": 1200.0
     }
 ]

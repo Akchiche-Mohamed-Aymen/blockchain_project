@@ -16,6 +16,8 @@
   let projects = [];
   let filter = "opened";
   let action = null;
+  let pending = new Set();      // project ids that have a pending dispute (GET /disputes)
+  let pendingLoaded = false;
 
   $("nav-username").textContent = username;
 
@@ -70,7 +72,9 @@
   const mine = (p) => p.freelancer_id === me || p.freelancer_id === username;
   // Money is locked (held by the platform) from the moment the client accepts you until the client approves the work
   const LOCKED = ["in_progress", "submitted", "disputed"];
-  const isLocked = (p) => LOCKED.includes(p.status) && mine(p);
+  const underDispute = (p) => pending.has(p.id);
+  const resolvedDispute = (p) => pendingLoaded && !pending.has(p.id) && disputed().includes(p.id) && p.status === "submitted";
+  const isLocked = (p) => LOCKED.includes(p.status) && mine(p) && !resolvedDispute(p);
   const GROUPS = {
     opened: (p) => p.status === "opened" || (p.status === "applied" && mine(p)),
     assigned: (p) => p.status === "in_progress" && mine(p),
@@ -90,16 +94,17 @@
     `<button type="button" data-action="${act}" data-id="${esc(id)}" class="px-3 py-2 rounded-lg text-sm disabled:opacity-60 ${style}">${text}</button>`;
 
   function card(p) {
-    const [cls, label] = BADGES[p.status] || ["bg-slate-200 text-slate-700", esc(p.status)];
+    let [cls, label] = BADGES[p.status] || ["bg-slate-200 text-slate-700", esc(p.status)];
+    if (underDispute(p)) [cls, label] = BADGES.disputed;
     const price = Number(p.budget) || prices()[p.id];
-    const alreadyDisputed = disputed().includes(p.id);
     let actions = "";
     if (p.status === "opened") actions += button("apply", p.id, "Apply", "bg-indigo-600 text-white");
     if (p.status === "in_progress") actions += button("submit", p.id, "Submit Work (link)", "bg-indigo-600 text-white");
-    if ((p.status === "in_progress" || p.status === "submitted") && mine(p)) {
-      actions += alreadyDisputed
-        ? `<p class="text-xs text-red-600 mt-2">Complaint sent to the admin.</p>`
-        : `<div class="mt-2 flex flex-col">${button("dispute", p.id, "Open Dispute", "border border-red-300 text-red-600")}</div>`;
+    // Disputes are only allowed after the work was submitted (not while "assigned")
+    if (p.status === "submitted" && mine(p)) {
+      if (underDispute(p)) actions += `<p class="text-xs text-red-600 mt-2">Complaint sent. Waiting for the admin's decision.</p>`;
+      else if (resolvedDispute(p)) actions += `<p class="text-xs text-slate-600 mt-2">The admin resolved this dispute. Check your balance.</p>`;
+      else actions += `<div class="mt-2 flex flex-col">${button("dispute", p.id, "Open Dispute", "border border-red-300 text-red-600")}</div>`;
     }
     const link = /^https?:\/\//i.test(p.work_link || "")
       ? `<a href="${esc(p.work_link)}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline">${esc(p.work_link)}</a>`
@@ -129,20 +134,30 @@
     $("empty").classList.toggle("hidden", list.length > 0);
   }
 
+  // Balance: GET /wallet/{user_id}
   async function loadBalance() {
+    const err = $("balance-error");
     if (!userId) {
       $("balance").textContent = money(0);
+      show(err, "user_id not found. Log out and log in again.");
       return;
     }
     try {
       const data = await api("/wallet/" + encodeURIComponent(userId));
       $("balance").textContent = money(data.amount);
-    } catch (_) {
-      if (!$("balance").textContent.trim() || $("balance").textContent === "—") $("balance").textContent = money(0);
+      show(err, "");
+    } catch (e) {
+      console.error("wallet error:", e);
+      show(err, "Balance error: " + e.message);
     }
   }
 
   async function load() {
+    try {
+      const d = await api("/disputes");
+      pending = new Set((Array.isArray(d) ? d : []).map((x) => x.project_id));
+      pendingLoaded = true;
+    } catch (_) { /* keep the previous list */ }
     try {
       const data = await api("/get_projects");
       projects = Object.entries(data)

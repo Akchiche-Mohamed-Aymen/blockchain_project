@@ -28,7 +28,7 @@
     </div>
   </header>
 
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-6">
+  <main id="client-view" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-6">
     <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
         <h1 class="text-3xl font-bold">My Projects</h1>
@@ -64,6 +64,24 @@
     <section id="empty-state" class="hidden text-center bg-white border border-slate-200 rounded-2xl p-8">
       <h2 class="text-xl font-semibold">You haven't posted any projects yet</h2>
       <p class="text-slate-500">Click "Add Project" to publish your first one.</p>
+    </section>
+  </main>
+
+  <!-- Admin view: shown instead of the client view when the logged-in username is ADMIN_USERNAME -->
+  <main id="admin-view" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-6">
+    <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <h1 class="text-3xl font-bold">Open disputes (<span id="admin-count">0</span>)</h1>
+        <p class="text-slate-500">Review the project, then send the locked money to the freelancer or back to the client.</p>
+      </div>
+      <button id="admin-refresh" type="button" class="inline-flex items-center gap-1 px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100">
+        <span class="material-symbols-outlined">refresh</span> Refresh
+      </button>
+    </section>
+    <p id="admin-status" class="hidden text-sm text-slate-600"></p>
+    <section id="admin-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></section>
+    <section id="admin-empty" class="hidden text-center bg-white border border-slate-200 rounded-2xl p-8">
+      <h2 class="text-xl font-semibold">No open disputes</h2>
     </section>
   </main>
 
